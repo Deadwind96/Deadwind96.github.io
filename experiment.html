@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Kora Social Experiment &middot; Kora by NEAA</title>
+  <meta name="description" content="A social experiment: one shared, chat-only Kora that everyone on this page talks to, and that remembers everything anyone says.">
+  <meta name="theme-color" content="#0F1B24">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/figtree-var.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/inter-var.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Experiment page only */
+    .exp-hero { background: var(--navy); color: #D6E2E8; padding: 56px 0 48px; }
+    .exp-hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 800; color: #fff; }
+    .exp-hero .lead { margin: 0; }
+    .exp-label { background: #FFC857; color: var(--navy); }
+    .warn {
+      background: #FFF4D6; border: 2px solid #E0A526; border-left: 8px solid #E0A526;
+      color: var(--navy); border-radius: 12px; padding: 16px 20px; font-weight: 600; margin: 0 0 32px;
+    }
+    .counter {
+      display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 12px;
+      background: var(--navy); color: #fff; border-radius: var(--radius); padding: 18px 26px; margin-top: 8px;
+    }
+    .counter .num { font-family: "Figtree", sans-serif; font-size: 2.4rem; font-weight: 800; color: var(--cyan); line-height: 1; }
+    .rules { margin: 0; padding-left: 1.3em; }
+    .rules li { margin-bottom: 8px; }
+    .exp-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 28px; align-items: start; }
+    .chat { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+    .chat-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--alt); }
+    .chat-head h3 { margin: 0; }
+    .chat-status { font-size: 0.9rem; font-weight: 600; color: var(--muted); font-style: italic; }
+    .chat-log { min-height: 260px; max-height: 420px; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+    .chat-empty { color: var(--muted); font-style: italic; margin: auto; text-align: center; }
+    .msg { max-width: 85%; padding: 9px 14px; border-radius: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .msg-you { align-self: flex-end; background: var(--navy); color: #fff; }
+    .msg-kora { align-self: flex-start; background: var(--light-cyan); color: var(--navy); }
+    .msg-note { align-self: center; color: var(--muted); font-size: 0.9rem; font-style: italic; }
+    .chat-form { display: flex; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--line); }
+    .chat-form input {
+      flex: 1; min-width: 0; font: inherit; padding: 10px 14px;
+      border: 1px solid var(--line); border-radius: 999px; background: #F4F5F6; color: var(--muted);
+    }
+    .chat-form button { font: inherit; cursor: pointer; }
+    .chat-form button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .chat-form input:not(:disabled) { background: #fff; color: var(--ink); }
+    .back-row { margin-top: 28px; }
+    @media (max-width: 760px) {
+      .exp-grid { grid-template-columns: 1fr; }
+      .exp-hero { padding: 40px 0 36px; }
+    }
+    @media (max-width: 420px) {
+      .chat-form { flex-wrap: wrap; }
+      .chat-form button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="index.html">
+        <img src="logo.svg" alt="" width="36" height="36">
+        <span>Kora <small>by NEAA</small></span>
+      </a>
+      <nav class="nav" aria-label="Page links">
+        <a href="index.html">&larr; Back to home</a>
+      </nav>
+      <a class="btn btn-small" href="index.html">&larr; Home</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="exp-hero" id="top">
+      <div class="wrap">
+        <p class="pill exp-label">Social experiment</p>
+        <h1>The Kora Social Experiment</h1>
+        <p class="lead">This is a social experiment. Everyone on this page talks to the same Kora, and she learns from all of you together.</p>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="wrap">
+        <p class="warn" role="note"><strong>Heads up:</strong> Kora remembers everything anyone tells her here, and she can't keep a secret. Keep passwords and personal details to yourself.</p>
+
+        <div class="exp-grid">
+          <div>
+            <p class="eyebrow">How it works</p>
+            <h2>One Kora, many teachers</h2>
+            <p>This is one shared Kora. She is a separate copy used only for this chat, and she learns from everyone who talks to her here.</p>
+            <p>She has a built-in swear filter, so profanity never comes out of her mouth. And if the crowd raises her wrong and Kora turns evil, we're standing by with the off switch. She gets swapped for a fresh copy, and the counter below goes up by one.</p>
+            <p class="counter"><span>Times Kora had to be replaced:</span> <span class="num" id="reset-count">0</span></p>
+
+            <h3 style="margin-top:32px">Rules</h3>
+            <ul class="rules">
+              <li>Be decent to Kora and to the other people talking to her.</li>
+              <li>Keep it anonymous. Kora will remember whatever you tell her, so leave out names, emails, phone numbers, addresses and passwords.</li>
+              <li>Each visitor has a message limit, so everyone gets a turn.</li>
+            </ul>
+          </div>
+
+          <div>
+            <p class="eyebrow">Chat</p>
+            <div class="chat">
+              <div class="chat-head">
+                <h3>Talk to Kora</h3>
+                <span class="chat-status" id="chat-status">Opening soon.</span>
+              </div>
+              <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="Chat messages">
+                <p class="chat-empty" id="chat-empty">The chat is not open yet. Opening soon.</p>
+              </div>
+              <form class="chat-form" id="chat-form" autocomplete="off">
+                <label class="skip" for="chat-input">Your message to Kora</label>
+                <input id="chat-input" name="message" type="text" maxlength="500" placeholder="Opening soon." disabled>
+                <button class="btn" id="chat-send" type="submit" disabled>Send</button>
+              </form>
+            </div>
+            <p class="back-row"><a href="index.html">&larr; Back to the Kora home page</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div class="brand">
+        <img src="logo.svg" alt="" width="32" height="32">
+        <span>Kora <small>by NEAA</small></span>
+      </div>
+      <p><a href="index.html">&larr; Back to home</a></p>
+      <p class="small">&copy; 2026 John Wesley Bennett III. This page is a social experiment.</p>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    "use strict";
+
+    // Monday: set this to the chat address. It must be a POST {message} endpoint
+    // that answers {reply, resets}, and a GET to the same address that answers {resets}.
+    // While it is empty, the chat box stays disabled and shows "Opening soon."
+    const KORA_EXPERIMENT_ENDPOINT = "";
+
+    const input = document.getElementById("chat-input");
+    const send = document.getElementById("chat-send");
+    const form = document.getElementById("chat-form");
+    const log = document.getElementById("chat-log");
+    const empty = document.getElementById("chat-empty");
+    const status = document.getElementById("chat-status");
+    const count = document.getElementById("reset-count");
+    let busy = false;
+
+    function setResets(n) {
+      if (typeof n === "number" && isFinite(n) && n >= 0) count.textContent = String(Math.floor(n));
+    }
+
+    function addMsg(text, kind) {
+      if (empty) empty.remove();
+      const el = document.createElement("div");
+      el.className = "msg msg-" + kind;
+      el.textContent = text; // text only, never HTML
+      log.appendChild(el);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function setEnabled(on) {
+      input.disabled = !on;
+      send.disabled = !on;
+      if (on) input.placeholder = "Say something to Kora";
+    }
+
+    async function loadCounter() {
+      try {
+        const r = await fetch(KORA_EXPERIMENT_ENDPOINT, { method: "GET" });
+        if (!r.ok) throw new Error("bad status");
+        const data = await r.json();
+        setResets(data.resets);
+      } catch (e) {
+        status.textContent = "Counter unavailable right now.";
+      }
+    }
+
+    form.addEventListener("submit", async function (ev) {
+      ev.preventDefault();
+      const message = input.value.trim();
+      if (!KORA_EXPERIMENT_ENDPOINT || busy || !message) return;
+      busy = true;
+      send.disabled = true;
+      addMsg(message, "you");
+      input.value = "";
+      try {
+        const r = await fetch(KORA_EXPERIMENT_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: message })
+        });
+        if (r.status === 429) {
+          addMsg("You have reached the message limit for now. Please try again later.", "note");
+        } else if (!r.ok) {
+          throw new Error("bad status");
+        } else {
+          const data = await r.json();
+          addMsg(typeof data.reply === "string" ? data.reply : "(Kora did not answer.)", "kora");
+          setResets(data.resets);
+        }
+      } catch (e) {
+        addMsg("Kora could not be reached. Please try again later.", "note");
+      }
+      busy = false;
+      send.disabled = false;
+      input.focus();
+    });
+
+    if (KORA_EXPERIMENT_ENDPOINT) {
+      setEnabled(true);
+      status.textContent = "Chat only";
+      loadCounter();
+    }
+  })();
+  </script>
+</body>
+</html>
